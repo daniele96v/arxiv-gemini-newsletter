@@ -1,0 +1,32 @@
+# Alternative preset: AI, LLM Agents & Robotics
+# Usage: python fetch_papers.py --config examples/config.ai-ml.yaml --dry-run --output preview.html
+
+newsletter:
+  title: "Weekly Research Digest: LLM Agents & Robotics"
+  subject: "Weekly Research Digest: LLM Agents & Robotics ({date})"
+  language: "English"
+  domain_context: "Artificial Intelligence, LLM Agents, Reasoning, Robotics, and Embodied AI"
+  highlights_count: 2
+  send_on_empty: false
+
+arxiv:
+  timeout_seconds: 15
+  request_delay_seconds: 3
+  user_agent: "arxiv-gemini-newsletter/1.0 (+https://github.com/daniele96v/arxiv-gemini-newsletter)"
+  categories:
+    - name: "LLM Agents & Reasoning"
+      query: 'all:"large language model" AND (all:agent OR all:reasoning)'
+      limit: 3
+    - name: "Robotics & Embodied AI"
+      query: 'all:robotics AND (all:"vision-language" OR all:manipulation)'
+      limit: 2
+
+gemini:
+  models:
+    - "gemini-3.8-flash"
+    - "gemini-3.6-flash"
+    - "gemini-3.5-flash-lite"
+    - "gemini-3.5-flash"
+    - "gemini-flash-latest"
+  max_retries_per_model: 3
+  retry_base_delay_seconds: 5

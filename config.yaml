@@ -1,0 +1,41 @@
+# Main configuration for arxiv-gemini-newsletter
+# Customize queries, language, email subject, and Gemini fallback models here.
+
+newsletter:
+  title: "Weekly Research Digest: RF/Radar & EO-IR Countermeasures"
+  # Supported placeholder: {date} (replaced with YYYY-MM-DD in UTC)
+  subject: "Weekly Research Digest: RF/Radar & EO-IR Papers ({date})"
+  # Output language for Gemini-generated commentary (e.g., "English", "Italian", "French").
+  # Original paper abstracts are kept in English for fidelity.
+  language: "English"
+  domain_context: "Defense, Electronic Countermeasures (ECM), RF/Radar, EO-IR, and Counter-UAS (C-UAS)"
+  # Number of papers Gemini should select for a deep-dive critical summary
+  highlights_count: 2
+  # If false, exits cleanly without calling Gemini or sending email when 0 papers are found.
+  # If true, sends a short static notification email instead.
+  send_on_empty: false
+
+arxiv:
+  timeout_seconds: 15
+  # Polite delay between consecutive category requests (arXiv recommends <= 1 request every 3 seconds)
+  request_delay_seconds: 3
+  user_agent: "arxiv-gemini-newsletter/1.0 (+https://github.com/daniele96v/arxiv-gemini-newsletter)"
+  categories:
+    - name: "RF, Radar & Counter-Drone (ECM)"
+      query: 'all:radar AND (all:"electronic warfare" OR all:ECM OR all:"electronic countermeasures" OR all:jamming OR all:spoofing OR all:"counter-drone" OR all:C-UAS)'
+      limit: 3
+    - name: "EO-IR & Optoelectronic Countermeasures"
+      query: '(all:infrared OR all:"electro-optical" OR all:EO/IR) AND (all:DIRCM OR all:ECM OR all:"countermeasures" OR all:jamming OR all:"counter-drone" OR all:C-UAS)'
+      limit: 2
+
+gemini:
+  # Ordered fallback list of models tried until one succeeds.
+  # Can be overridden at runtime with the GEMINI_MODELS environment variable (comma-separated).
+  models:
+    - "gemini-3.8-flash"
+    - "gemini-3.6-flash"
+    - "gemini-3.5-flash-lite"
+    - "gemini-3.5-flash"
+    - "gemini-flash-latest"
+  max_retries_per_model: 3
+  retry_base_delay_seconds: 5

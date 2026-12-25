@@ -1,0 +1,55 @@
+name: Weekly arXiv Gemini Newsletter
+
+on:
+  schedule:
+    # Runs every Monday at 08:34 UTC (GitHub Actions schedules are always in UTC and do not adjust for DST).
+    # Using an off-peak minute (:34) helps avoid top-of-hour runner congestion and delays.
+    # Note: GitHub automatically disables scheduled workflows in public repositories after 60 days
+    # with no repository activity. Re-enable it from the Actions tab if needed.
+    - cron: '34 8 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run fetch and Gemini generation without sending email"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  run-newsletter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate and send newsletter
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+          EMAIL_RECIPIENT: ${{ secrets.EMAIL_RECIPIENT }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          GEMINI_MODELS: ${{ secrets.GEMINI_MODELS }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python fetch_papers.py --dry-run --output preview.html
+          else
+            python fetch_papers.py
+          fi
